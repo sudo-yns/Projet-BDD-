@@ -1,12 +1,13 @@
+DROP TABLE IF EXISTS sanction;
+DROP TABLE IF EXISTS stat_joueur_match;
+DROP TABLE IF EXISTS transfert;
+DROP TABLE IF EXISTS match_foot;
 DROP TABLE IF EXISTS inscription;
-DROP TABLE IF EXISTS competition;
+DROP TABLE IF EXISTS equipe;
 DROP TABLE IF EXISTS joueur;
 DROP TABLE IF EXISTS stade;
 DROP TABLE IF EXISTS arbitre;
-DROP TABLE IF EXISTS match_foot;
-DROP TABLE IF EXISTS transfert;
-DROP TABLE IF EXISTS stat_joueur_match;
-DROP TABLE IF EXISTS sanction;
+DROP TABLE IF EXISTS competition;
 
 
 CREATE TABLE competition (
@@ -16,6 +17,11 @@ CREATE TABLE competition (
     Type VARCHAR(50) NOT NULL,
     Date_debut DATE NOT NULL,
     Date_fin DATE NOT NULL,
+    PRIMARY KEY(id)
+);
+
+CREATE TABLE equipe (
+    id INT UNSIGNED AUTO_INCREMENT,
     PRIMARY KEY(id)
 );
 
@@ -47,10 +53,9 @@ CREATE TABLE joueur (
     prenom VARCHAR(255) NOT NULL,
     num_licence VARCHAR(255) NOT NULL,
     poste VARCHAR(255) NOT NULL,
-    est_suspendu BOOLEAN NOT NULL DEFAULT FALSE
+    est_suspendu BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY(id)
 );
-
 
 CREATE TABLE stade(
     id INT UNSIGNED AUTO_INCREMENT,
@@ -83,10 +88,11 @@ CREATE TABLE match_foot(
   id_equipe_ext  INT UNSIGNED,
   id_stade INT UNSIGNED,
   id_arbitre INT UNSIGNED,
+  PRIMARY KEY(id),
   CONSTRAINT fk_id_competition 
   FOREIGN KEY (id_competition) REFERENCES competition(id),
 
-  CONSTAINT fk_id_equipe_dom
+  CONSTRAINT fk_id_equipe_dom
   FOREIGN KEY (id_equipe_dom) REFERENCES equipe(id),
 
   CONSTRAINT fk_id_equipe_ext
@@ -102,11 +108,11 @@ CREATE TABLE match_foot(
 
   CONSTRAINT chk_match_foot_score_dom_score_ext CHECK(score_dom >= 0 AND score_ext >= 0),
 
-  CONSTRAINT chk_match_foot_statut CHECK(statut IN ('Planifie','Terminé','Annulé')),
+  CONSTRAINT chk_match_foot_statut CHECK(statut IN ('Planifie','Termine','Annule')),
 
-  CONSTRAINT idx_match_foot_id_stade_date_heure INDEX(id_stade,date_heure),
+  INDEX idx_match_foot_id_stade_date_heure (id_stade,date_heure),
 
-  CONSTRAINT idx_match_foot_id_arbitre_date_heure INDEX(id_arbitre,date_heure)
+  INDEX idx_match_foot_id_arbitre_date_heure (id_arbitre,date_heure)
 );
 
   CREATE TABLE transfert (
@@ -164,5 +170,5 @@ CREATE TABLE sanction (
 
   CONSTRAINT chk_sanction_type CHECK (type_sanction IN ('Carton Jaune', 'Carton Rouge','Suspension')),
   CONSTRAINT chk_sanction_date_debut_sanction_date_fin_sanction CHECK (date_fin_sanction >= date_debut_sanction),
-  CONSTRAINT idx_sanction_id_joueur_type_sanction INDEX(id_joueur, type_sanction)
+  INDEX idx_sanction_id_joueur_type_sanction (id_joueur, type_sanction)
 );
