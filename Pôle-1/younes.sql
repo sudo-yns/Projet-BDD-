@@ -1,5 +1,6 @@
 DROP FUNCTION IF EXISTS get_rang_equipe;
 DROP PROCEDURE IF EXISTS recalculer_classement;
+DROP TRIGGER IF EXISTS t_bf_ins_inscription;
 
 CREATE FUNCTION get_rang_equipe(
     in_id_eq INT UNSIGNED,
@@ -131,4 +132,62 @@ BEGIN
     END LOOP;
 
     CLOSE c_match_terminee;
+END;
+
+CREATE TRIGGER t_bf_ins_inscription
+BEFORE INSERT ON Inscription
+FOR EACH ROW
+BEGIN
+    DECLARE v_date_deb DATE;
+    DECLARE v_date_inscription DATE;
+
+    SELECT date_deb INTO v_date_deb
+    FROM Competition
+    WHERE id = NEW.id_competition;
+
+    SELECT date_inscription INTO v_date_inscription
+    FROM Inscription
+    WHERE id_competition = NEW.id_competition;
+
+    IF v_date_inscription > v_date_deb THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Competition deja lancee.';
+    END IF;
+
+    SET NEW.Victoire = 0, NEW.Defaite = 0, 
+    NEW.Nul = 0, NEW.But_encaisser = 0, NEW.But_marquer = 0, NEW.Point = 0;
+
+END;
+
+CREATE EVENT evt_resync_classments
+ON SCHEDULE
+    EVERY 1 WEEK
+    STARTS '2026-12-27 23:00:00'
+DO 
+BEGIN
+    DECLARE v_continuer BOOLEAN DEFAULT FALSE;
+    DECLARE v_comp INT;
+
+    DECLARE c_comp_en_cour CURSOR FOR
+    SELECT id
+    FROM Competition
+    WHERE CURDATE() BETWEEN date_deb AND date_fin;
+
+    DECLARE CONTINUE HANDLER
+    FOR NOT FOUND
+    SET v_continuer = TRUE;
+
+    OPEN c_comp_en_cour;
+    
+    l: LOOP
+        FETCH c_comp_en_cour INTO v_comp;
+        IF v_continuer = TRUE THEN
+            LEAVE l;
+        END IF;
+
+        CALL recalculer_classement(v_comp);
+        SET v_continuer = FALSE;
+    END LOOP;
+
+    CLOSE c_comp_en_cour;
 END;
