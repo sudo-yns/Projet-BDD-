@@ -55,7 +55,7 @@ CREATE TABLE Match_foot(
   duree TIME NOT NULL,
   score_dom INT UNSIGNED,
   score_ext INT UNSIGNED,
-  statut ENUM('Planifie','Terminé','Annulé') NOT NULL,
+  statut ENUM('Planifie','Termine','Annule') NOT NULL,
   CONSTRAINT fk_id_competition 
   FOREIGN KEY (id_competition) REFERENCES Competition(id),
 
