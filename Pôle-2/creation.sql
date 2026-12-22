@@ -1,4 +1,4 @@
--- Samy Mehenni
+/* Samy Mehenni */
 CREATE TABLE equipe (
     id INT AUTO_INCREMENT,
     nom VARCHAR(255) NOT NULL,
@@ -9,7 +9,7 @@ CREATE TABLE equipe (
     CONSTRAINT unq_equipe_nom_ville UNIQUE (nom, ville)
 );
 
--- Samy Mehenni
+/* Samy Mehenni */
 CREATE TABLE joueur (
     id INT AUTO_INCREMENT,
     nom VARCHAR(255) NOT NULL,
@@ -20,7 +20,7 @@ CREATE TABLE joueur (
     CONSTRAINT unq_joueur_num_licence UNIQUE (num_licence)
 );
 
--- Samy Mehenni
+/* Samy Mehenni */
 CREATE TABLE transfert (
     id INT AUTO_INCREMENT,
     date_transfert DATE NOT NULL,
