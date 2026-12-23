@@ -1,3 +1,5 @@
+/*Ashot-David HAKOBYAN*/
+
 DROP FUNCTION IF EXISTS f_nb_cartons_jaune_comp;
 DELIMITER $
 CREATE FUNCTION f_nb_cartons_jaune_comp(
@@ -18,9 +20,8 @@ DECLARE v_total_cartons_jaune INT UNSIGNED DEFAULT 0;
 
 DECLARE c_match CURSOR FOR
 SELECT match_foot.id
-FROM match_foot,stat_joueur_match
-WHERE match_foot.id = stat_joueur_match.id_match
-AND match_foot.id_competition = in_id_competition;
+FROM match_foot
+WHERE match_foot.id_competition = in_id_competition;
 
 DECLARE CONTINUE HANDLER
 FOR NOT FOUND
@@ -80,3 +81,5 @@ RETURN v_total_cartons_jaune;
 
 END$
 DELIMITER ;
+
+/*HAKOBYAN Ashot-David*/
