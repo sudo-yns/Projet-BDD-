@@ -71,7 +71,7 @@ CLOSE c_infos_joueur_match;
 SELECT v_score_dom,v_score_dom_total AS total_but_domicile,v_score_ext,v_score_ext_total AS total_but_exterieur;
 
 
-IF v_score_dom_total <> v_score_dom THEN
+IF v_score_dom_total > v_score_dom THEN
 SIGNAL SQLSTATE '45000'
 SET MESSAGE_TEXT="Le score de l'équipe domicile ne correspond pas au total des buts des joueurs";
 END IF;
