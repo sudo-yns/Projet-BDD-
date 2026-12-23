@@ -29,7 +29,7 @@ CREATE TABLE transfert (
     id_joueur INT NOT NULL,
     id_equipe_actuelle INT NULL,
     id_future_equipe INT NOT NULL,
-    montant INT UNSIGNED;
+    montant DECIMAL(10,2) NOT NULL,
     PRIMARY KEY (id),
     CONSTRAINT fk_transfert_id_joueur_joueur_id
         FOREIGN KEY (id_joueur) REFERENCES joueur(id),
