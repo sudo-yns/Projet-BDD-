@@ -20,9 +20,15 @@ CREATE TABLE competition (
     PRIMARY KEY(id)
 );
 
+/* Samy Mehenni */
 CREATE TABLE equipe (
-    id INT UNSIGNED AUTO_INCREMENT,
-    PRIMARY KEY(id)
+    id INT AUTO_INCREMENT,
+    nom VARCHAR(255) NOT NULL,
+    ville VARCHAR(255) NOT NULL,
+    couleur_maillot VARCHAR(255),
+    date_creation DATE,
+    PRIMARY KEY (id),
+    CONSTRAINT unq_equipe_nom_ville UNIQUE (nom, ville)
 );
 
 CREATE TABLE inscription (
@@ -46,7 +52,7 @@ CREATE TABLE inscription (
     CONSTRAINT chk_inscription_point CHECK (Point >= 0)
 );
 
-
+/* Samy Mehenni */
 CREATE TABLE joueur (
     id INT UNSIGNED AUTO_INCREMENT,
     nom VARCHAR(255) NOT NULL,
@@ -111,26 +117,30 @@ CREATE TABLE match_foot(
   INDEX idx_match_foot_id_arbitre_date_heure (id_arbitre,date_heure)
 );
 
+/* Samy Mehenni */
 CREATE TABLE transfert (
-      id INT UNSIGNED AUTO_INCREMENT,
-      date_transfert DATE NOT NULL,
-      montant DECIMAL(10,2) NOT NULL,
-      statut VARCHAR(255) NOT NULL,
-      id_joueur INT UNSIGNED NOT NULL,
-      id_equipe_actuelle INT UNSIGNED NOT NULL,
-      id_future_equipe INT UNSIGNED NOT NULL,
-      PRIMARY KEY(id),
-      CONSTRAINT fk_transfert_id_joueur_joueur_id
+    id INT AUTO_INCREMENT,
+    date_transfert DATE NOT NULL,
+    date_validation DATE NULL,
+    statut VARCHAR(255) NOT NULL DEFAULT 'En attente',
+    id_joueur INT NOT NULL,
+    id_equipe_actuelle INT NULL,
+    id_future_equipe INT NOT NULL,
+    montant DECIMAL(10,2) NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT fk_transfert_id_joueur_joueur_id
         FOREIGN KEY (id_joueur) REFERENCES joueur(id),
-
-      CONSTRAINT fk_transfert_id_equipe_actuelle_equipe_id
+    CONSTRAINT fk_transfert_id_equipe_actuelle_equipe_id
         FOREIGN KEY (id_equipe_actuelle) REFERENCES equipe(id),
-
-      CONSTRAINT fk_transfert_id_equipe_future_equipe_id
+    CONSTRAINT fk_transfert_id_future_equipe_equipe_id
         FOREIGN KEY (id_future_equipe) REFERENCES equipe(id),
-
-      CONSTRAINT chk_transfert_montant CHECK (montant >= 0),
-      CONSTRAINT chk_transfert_statut CHECK (statut IN ('En_attente','Validé','Refusé'))
+    CONSTRAINT chk_transfert_statut
+        CHECK (statut IN ("En attente", "Validé", "Refusé")),
+    CONSTRAINT chk_transfert_date_validation_date_transfert
+        CHECK (date_validation IS NULL OR date_validation >= date_transfert),
+    CONSTRAINT chk_transfert_montant 
+        CHECK (montant >= 0),
+    INDEX idx_transfert_joueur_statut (id_joueur, statut)
 );
 
 CREATE TABLE stat_joueur_match(
