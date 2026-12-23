@@ -1,3 +1,5 @@
+/*Ashot-David HAKOBYAN*/
+
 DROP FUNCTION IF EXISTS f_nb_cartons_jaune_comp;
 DELIMITER $
 CREATE FUNCTION f_nb_cartons_jaune_comp(
@@ -17,10 +19,10 @@ DECLARE v_total_cartons_jaune INT UNSIGNED DEFAULT 0;
 
 
 DECLARE c_match CURSOR FOR
-SELECT match_foot.id
-FROM match_foot,stat_joueur_match
-WHERE match_foot.id = stat_joueur_match.id_match
-AND match_foot.id_competition = in_id_competition;
+SELECT Match_foot.id
+FROM Match_foot,Stat_joueur_match
+WHERE Match_foot.id = Stat_joueur_match.id_match
+AND Match_foot.id_competition = in_id_competition;
 
 DECLARE CONTINUE HANDLER
 FOR NOT FOUND
@@ -35,7 +37,7 @@ SET MESSAGE_TEXT="L'identifiant du joueur est invalide/inexistant";
 
 SELECT id
 INTO v_verif_id_joueur
-FROM joueur
+FROM Joueur
 WHERE id = in_id_joueur;
 
 END;
@@ -49,7 +51,7 @@ SET MESSAGE_TEXT="L'identifiant de la compétition est invalide/inexistant";
 
 SELECT id
 INTO v_verif_id_competition
-FROM competition
+FROM Competition
 WHERE id = in_id_competition;
 
 END;
@@ -65,12 +67,12 @@ IF v_continuer=FALSE THEN
 LEAVE b_match;
 END IF;
 
-SELECT COUNT(sanction.id)
+SELECT COUNT(Sanction.id)
 INTO v_nb_cartons_jaune
-FROM sanction
-WHERE sanction.id_joueur = in_id_joueur
-AND sanction.id_match = v_id_match_c
-AND sanction.type = 'Carton_Jaune';
+FROM Sanction
+WHERE Sanction.id_joueur = in_id_joueur
+AND Sanction.id_match = v_id_match_c
+AND Sanction.type = 'Carton_Jaune';
 
 SET v_total_cartons_jaune = v_total_cartons_jaune + v_nb_cartons_jaune; 
 
@@ -80,3 +82,5 @@ RETURN v_total_cartons_jaune;
 
 END$
 DELIMITER ;
+
+/*HAKOBTYAN Ashot-David*/
